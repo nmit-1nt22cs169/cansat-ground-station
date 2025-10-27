@@ -1,0 +1,47 @@
+# Ground Station Configuration File
+
+# Backend Configuration
+BACKEND_HOST = "localhost"
+BACKEND_PORT = 5000
+DEBUG_MODE = True
+
+# Serial Communication
+DEFAULT_BAUDRATE = 9600
+SUPPORTED_BAUDRATES = [9600, 19200, 38400, 57600, 115200]
+SERIAL_TIMEOUT = 1.0
+DATA_COLLECTION_RATE = 10  # Hz
+
+# Data Processing
+MAX_TELEMETRY_HISTORY = 1000
+DATA_VALIDATION_ENABLED = True
+AUTO_RECONNECT = True
+
+# Trajectory Prediction
+GRAVITY = 9.81  # m/s²
+AIR_DENSITY = 1.225  # kg/m³ at sea level
+DEFAULT_PROJECTILE_MASS = 1.0  # kg
+DEFAULT_PROJECTILE_RADIUS = 0.05  # m
+DEFAULT_DRAG_COEFFICIENT = 0.47  # sphere
+
+# GPS Configuration
+# Bangalore, India coordinates
+DEFAULT_MAP_CENTER_LAT = 12.9716
+DEFAULT_MAP_CENTER_LON = 77.5946
+DEFAULT_MAP_ZOOM = 13
+
+# Frontend Configuration
+FRONTEND_UPDATE_INTERVAL = 100  # ms
+CHART_MAX_POINTS = 100
+ENABLE_REAL_TIME_CHARTS = True
+
+# Logging Configuration
+LOG_LEVEL = "INFO"
+LOG_FILE = "ground_station.log"
+ENABLE_FILE_LOGGING = True
+
+# Safety Limits
+MAX_ALTITUDE = 50000  # m
+MIN_PRESSURE = 0  # hPa
+MAX_PRESSURE = 1100  # hPa
+MAX_TEMPERATURE = 100  # °C
+MIN_TEMPERATURE = -50  # °C

@@ -1,0 +1,483 @@
+import React, { useState, useEffect } from 'react';import React, { useState, useEffect } from 'react';
+
+import axios from 'axios';import axios from 'axios';
+
+import { useSocket } from '../contexts/SocketContext';import { useSocket } from '../contexts/SocketContext';
+
+import './ConnectionControl.css';import './ConnectionControl.css';
+
+
+
+const API_BASE = 'http://localhost:5000';const API_BASE = 'http://localhost:5000';
+
+
+
+const ConnectionControl = () => {const ConnectionControl = () => {
+
+  const [availablePorts, setAvailablePorts] = useState([]);  const [availablePorts, setAvailablePorts] = useState([]);
+
+  const [selectedPort, setSelectedPort] = useState('');  const [selectedPort, setSelectedPort] = useState('');
+
+  const [baudRate, setBaudRate] = useState(9600);  const [baudRate, setBaudRate] = useState(9600);
+
+  const [isConnected, setIsConnected] = useState(false);  const [isConnected, setIsConnected] = useState(false);
+
+  const [loading, setLoading] = useState(false);  const [loading, setLoading] = useState(false);
+
+  const [missionTime, setMissionTime] = useState('00:00:00');  const [missionTime, setMissionTime] = useState('00:00:00');
+
+  const { socket, connected } = useSocket();  const { socket, connected } = useSocket();
+
+
+
+  useEffect(() => {  useEffect(() => {
+
+    fetchAvailablePorts();    fetchAvailablePorts();
+
+        
+
+    // Update mission time every second    // Update mission time every second
+
+    const timer = setInterval(() => {    const timer = setInterval(() => {
+
+      if (isConnected) {      if (isConnected) {
+
+        fetchStatus();        fetchStatus();
+
+      }      }
+
+    }, 1000);    }, 1000);
+
+        
+
+    return () => clearInterval(timer);    return () => clearInterval(timer);
+
+  }, [isConnected]);  }, [isConnected]);
+
+
+
+  const fetchAvailablePorts = async () => {  const fetchAvailablePorts = async () => {
+
+    try {    try {
+
+      const response = await axios.get(`${API_BASE}/api/ports`);      const response = await axios.get(`${API_BASE}/api/ports`);
+
+      if (response.data.success) {      if (response.data.success) {
+
+        setAvailablePorts(response.data.ports);        setAvailablePorts(response.data.ports);
+
+        if (response.data.ports.length > 0) {        if (response.data.ports.length > 0) {
+
+          setSelectedPort(response.data.ports[0].port);          setSelectedPort(response.data.ports[0].port);
+
+        }        }
+
+      }      }
+
+    } catch (error) {    } catch (error) {
+
+      console.error('Error fetching ports:', error);      console.error('Error fetching ports:', error);
+
+    }    }
+
+  };  };
+
+
+
+  const fetchStatus = async () => {  const fetchStatus = async () => {
+
+    try {    try {
+
+      const response = await axios.get(`${API_BASE}/api/status`);      const response = await axios.get(`${API_BASE}/api/status`);
+
+      setMissionTime(response.data.mission_time);      setMissionTime(response.data.mission_time);
+
+      setIsConnected(response.data.connected);      setIsConnected(response.data.connected);
+
+    } catch (error) {    } catch (error) {
+
+      console.error('Error fetching status:', error);      console.error('Error fetching status:', error);
+
+    }    }
+
+  };  };
+
+
+
+  const handleConnect = async () => {  const handleConnect = async () => {
+
+    if (!selectedPort) {    if (!selectedPort) {
+
+      alert('Please select a port');      alert('Please select a port');
+
+      return;      return;
+
+    }    }
+
+        
+
+    setLoading(true);    setLoading(true);
+
+    try {    try {
+
+      const response = await axios.post(`${API_BASE}/api/connect`, {      const response = await axios.post(`${API_BASE}/api/connect`, {
+
+        port: selectedPort,        port: selectedPort,
+
+        baudrate: baudRate        baudrate: baudRate
+
+      });      });
+
+            
+
+      if (response.data.success) {      if (response.data.success) {
+
+        setIsConnected(true);        setIsConnected(true);
+
+        console.log('✓ Connected - Mission timer started');        console.log('✓ Connected - Mission timer started');
+
+      }      }
+
+    } catch (error) {    } catch (error) {
+
+      console.error('Connection failed:', error);      console.error('Connection failed:', error);
+
+      alert('Connection failed: ' + (error.response?.data?.error || error.message));      alert('Connection failed: ' + (error.response?.data?.error || error.message));
+
+    }    }
+
+    setLoading(false);    setLoading(false);
+
+  };  };
+
+
+
+  const handleDisconnect = async () => {  const handleDisconnect = async () => {
+
+    setLoading(true);    setLoading(true);
+
+    try {    try {
+
+      await axios.post(`${API_BASE}/api/disconnect`);      await axios.post(`${API_BASE}/api/disconnect`);
+
+      setIsConnected(false);      setIsConnected(false);
+
+      setMissionTime('00:00:00');      setMissionTime('00:00:00');
+
+      console.log('✗ Disconnected');      console.log('✗ Disconnected');
+
+    } catch (error) {    } catch (error) {
+
+      console.error('Disconnection failed:', error);      console.error('Disconnection failed:', error);
+
+    }    }
+
+    setLoading(false);    setLoading(false);
+
+  };  };
+
+
+
+  const handleRefreshPorts = () => {  const handleRefreshPorts = () => {
+
+    fetchAvailablePorts();    fetchAvailablePorts();
+
+  };    } catch (error) {
+
+      console.error('Failed to stop recording:', error);
+
+  return (    }
+
+    <div className="connection-control">  };
+
+      <div className="control-group">  
+
+        <label>Port:</label>  // Handle CSV data streaming
+
+        <select   const handleStartCSVData = async () => {
+
+          value={selectedPort}    try {
+
+          onChange={(e) => setSelectedPort(e.target.value)}      const success = await startCSVDataStream(1); // 1 second delay between readings
+
+          disabled={isConnected || loading}      if (success) {
+
+        >        setUsingCSVData(true);
+
+          {availablePorts.map((port) => (        setIsConnected(true); // Also set connected status to true
+
+            <option key={port.port} value={port.port}>        console.log('CSV data streaming started');
+
+              {port.port} - {port.description}        
+
+            </option>        // Also get terminal data using device location
+
+          ))}        if (userLocation) {
+
+        </select>          const url = `/api/terminal-data?use_device_location=true&lat=${userLocation.lat}&lng=${userLocation.lng}`;
+
+        <button onClick={handleRefreshPorts} disabled={isConnected || loading}>          const response = await axios.get(url);
+
+          🔄          console.log('Terminal data with user location:', response.data);
+
+        </button>        }
+
+      </div>      }
+
+    } catch (error) {
+
+      <div className="control-group">      console.error('Failed to start CSV data stream:', error);
+
+        <label>Baud Rate:</label>    }
+
+        <select   };
+
+          value={baudRate}  
+
+          onChange={(e) => setBaudRate(Number(e.target.value))}  const handleStopCSVData = async () => {
+
+          disabled={isConnected || loading}    try {
+
+        >      const success = await stopCSVDataStream();
+
+          <option value={9600}>9600</option>      if (success) {
+
+          <option value={19200}>19200</option>        setUsingCSVData(false);
+
+          <option value={38400}>38400</option>        setIsConnected(false); // Also set connected status to false
+
+          <option value={57600}>57600</option>        console.log('CSV data streaming stopped');
+
+          <option value={115200}>115200</option>      }
+
+        </select>    } catch (error) {
+
+      </div>      console.error('Failed to stop CSV data stream:', error);
+
+    }
+
+      <div className="control-group">  };
+
+        {!isConnected ? (
+
+          <button   return (
+
+            className="btn-connect"    <div style={{ 
+
+            onClick={handleConnect}      padding: '8px 16px', 
+
+            disabled={loading || !selectedPort}      background: '#34495e', 
+
+          >      borderBottom: '1px solid #3498db',
+
+            {loading ? 'Connecting...' : '🔌 Connect'}      display: 'flex', 
+
+          </button>      alignItems: 'center', 
+
+        ) : (      gap: '15px',
+
+          <button       fontSize: '14px'
+
+            className="btn-disconnect"    }}>
+
+            onClick={handleDisconnect}      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+
+            disabled={loading}        <label>Port:</label>
+
+          >        <select 
+
+            {loading ? 'Disconnecting...' : '⏹️ Disconnect'}          style={{
+
+          </button>            background: '#2c3e50',
+
+        )}            border: '1px solid #3498db',
+
+      </div>            color: 'white',
+
+            padding: '4px 8px',
+
+      <div className="mission-time">            borderRadius: '4px',
+
+        <label>Mission Time:</label>            fontSize: '12px'
+
+        <span className="time-display">{missionTime}</span>          }}
+
+      </div>          value={selectedPort} 
+
+          onChange={(e) => setSelectedPort(e.target.value)}
+
+      <div className="websocket-status">          disabled={isConnected || loading}
+
+        <span className={`ws-indicator ${connected ? 'ws-connected' : 'ws-disconnected'}`}></span>        >
+
+        <span>{connected ? 'WebSocket Active' : 'WebSocket Inactive'}</span>          <option value="">Select Port</option>
+
+      </div>          {availablePorts.map(port => (
+
+    </div>            <option key={port.port} value={port.port}>
+
+  );              {port.port}
+
+};            </option>
+
+          ))}
+
+export default ConnectionControl;        </select>
+
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <label>Baud:</label>
+        <select 
+          style={{
+            background: '#2c3e50',
+            border: '1px solid #3498db',
+            color: 'white',
+            padding: '4px 8px',
+            borderRadius: '4px',
+            fontSize: '12px'
+          }}
+          value={baudRate} 
+          onChange={(e) => setBaudRate(parseInt(e.target.value))}
+          disabled={isConnected || loading}
+        >
+          <option value={9600}>9600</option>
+          <option value={19200}>19200</option>
+          <option value={38400}>38400</option>
+          <option value={57600}>57600</option>
+          <option value={115200}>115200</option>
+        </select>
+      </div>
+
+      <div style={{ display: 'flex', gap: '8px' }}>
+        {!isConnected ? (
+          <button 
+            className="btn btn-success"
+            onClick={handleConnect}
+            disabled={!selectedPort || loading}
+            title="Connect to serial port and read CSV data"
+          >
+            {loading ? 'Connecting...' : 'Connect & Read CSV'}
+          </button>
+        ) : (
+          <button 
+            className="btn btn-danger"
+            onClick={handleDisconnect}
+            disabled={loading}
+          >
+            {loading ? 'Disconnecting...' : 'Disconnect'}
+          </button>
+        )}
+
+        {isConnected && (
+          <>
+            {!isRecording ? (
+              <button 
+                className="btn btn-primary"
+                onClick={handleStartRecording}
+              >
+                Record
+              </button>
+            ) : (
+              <button 
+                className="btn btn-warning"
+                onClick={handleStopRecording}
+              >
+                Stop
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* CSV Data Controls */}
+      <div style={{ display: 'flex', gap: '8px', marginLeft: '10px', borderLeft: '1px solid #456', paddingLeft: '10px' }}>
+        {!usingCSVData ? (
+          <button 
+            onClick={handleStartCSVData}
+            style={{
+              padding: '4px 8px',
+              background: 'linear-gradient(135deg, #2ecc71, #27ae60)',
+              border: 'none',
+              borderRadius: '4px',
+              color: 'white',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+            disabled={isConnected && !usingCSVData}
+          >
+            Read CSV
+          </button>
+        ) : (
+          <button 
+            onClick={handleStopCSVData}
+            style={{
+              padding: '4px 8px',
+              background: 'linear-gradient(135deg, #e74c3c, #c0392b)',
+              border: 'none',
+              borderRadius: '4px',
+              color: 'white',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            Stop CSV
+          </button>
+        )}
+        
+        {/* CSV Data Status Indicator */}
+        {isReadingCSV && (
+          <div style={{ 
+            padding: '4px 8px', 
+            background: 'rgba(46, 204, 113, 0.2)', 
+            border: '1px solid #2ecc71',
+            borderRadius: '4px',
+            color: '#2ecc71',
+            fontSize: '11px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px'
+          }}>
+            <div style={{ 
+              width: '6px', 
+              height: '6px', 
+              borderRadius: '50%', 
+              backgroundColor: '#2ecc71',
+              animation: 'pulse 1.5s infinite',
+              boxShadow: '0 0 5px #2ecc71'
+            }}></div>
+            CSV Data Stream
+          </div>
+        )}
+        
+        {userLocation && (
+          <div style={{ 
+            padding: '4px 8px', 
+            background: 'rgba(52, 152, 219, 0.2)', 
+            border: '1px solid #3498db',
+            borderRadius: '4px',
+            color: '#3498db',
+            fontSize: '11px'
+          }}>
+            Location: Active
+          </div>
+        )}
+      </div>
+
+      <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <span 
+          style={{
+            width: '10px',
+            height: '10px',
+            borderRadius: '50%',
+            background: isConnected ? '#2ecc71' : '#e74c3c',
+            boxShadow: `0 0 5px ${isConnected ? '#2ecc71' : '#e74c3c'}`,
+          }}
+        ></span>
+        <span>{isConnected ? (usingCSVData ? 'CSV Data Active' : 'Connected') : 'Disconnected'}</span>
+      </div>
+    </div>
+  );
+};
+
+export default ConnectionControl;

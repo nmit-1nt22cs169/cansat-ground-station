@@ -1,0 +1,47 @@
+# Frontend Dependencies
+# Install using: npm install
+
+# Core React
+react@^18.2.0
+react-dom@^18.2.0
+react-scripts@5.0.1
+
+# UI Libraries
+@mui/material@^5.14.1
+@mui/icons-material@^5.14.1
+@emotion/react@^11.11.1
+@emotion/styled@^11.11.0
+
+# 3D Visualization
+@react-three/fiber@^8.13.0
+@react-three/drei@^9.80.0
+three@^0.149.0
+
+# Charts & Visualization
+recharts@^2.7.2
+plotly.js@^2.24.1
+react-plotly.js@^2.6.0
+
+# Maps
+leaflet@^1.9.4
+react-leaflet@^4.2.1
+
+# HTTP & WebSocket
+axios@^1.4.0
+socket.io-client@^4.7.2
+
+# Utilities
+date-fns@^2.30.0
+file-saver@^2.0.5
+html2canvas@^1.4.1
+xlsx@^0.18.5
+ajv@^8.17.1
+
+# Routing
+react-router-dom@^6.14.2
+
+# Testing
+@testing-library/jest-dom@^5.16.4
+@testing-library/react@^13.3.0
+@testing-library/user-event@^13.5.0
+web-vitals@^2.1.4
