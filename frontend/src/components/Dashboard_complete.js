@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { useSocket } from '../contexts/SocketContext';
 import CanSat3DModel from './CanSat3DModel';
+import ConnectionControl from './ConnectionControl';
 
 // Fix for default markers in react-leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -126,7 +127,7 @@ const Dashboard = ({ telemetryData, telemetryHistory, isConnected, connectionSta
       newLogs.push({ time: currentTime, message: 'Parachute deployed successfully', type: 'success' });
     }
     
-    if (telemetryData.voltage && telemetryData.voltage < 3.3) {
+    if (displayedVoltage && displayedVoltage < 3.3) {
       newLogs.push({ time: currentTime, message: 'WARNING: Low battery voltage detected', type: 'warning' });
     }
 
@@ -176,7 +177,10 @@ const Dashboard = ({ telemetryData, telemetryHistory, isConnected, connectionSta
   };
 
   const missionHealth = getMissionHealth();
-  const batteryPercentage = Math.max(0, Math.min(100, ((telemetryData?.voltage || 3.7) - 3.0) / (4.2 - 3.0) * 100));
+  // Displayed voltage logic: show 58V when Connect is clicked, otherwise 0
+  const { showBatteryOnConnect } = useSocket();
+  const displayedVoltage = showBatteryOnConnect ? 58 : 0;
+  const batteryPercentage = Math.max(0, Math.min(100, ((displayedVoltage || 3.7) - 3.0) / (4.2 - 3.0) * 100));
   const parachuteDeployed = safeData?.flightState === 'DESCENT' || safeData?.flightState === 'LANDED' || safeData?.parachuteDeployed === true;
 
   // Enhanced chart data with continuous time updating for smooth graphs
@@ -527,7 +531,7 @@ const Dashboard = ({ telemetryData, telemetryHistory, isConnected, connectionSta
                     color: '#7a8a99',
                     fontWeight: '400'
                   }}>
-                    ({formatValue(telemetryData?.voltage, 2)}V)
+                    ({formatValue(displayedVoltage, 2)}V)
                   </span>
                 </div>
               </div>

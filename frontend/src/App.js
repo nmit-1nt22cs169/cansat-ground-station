@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
-import { SocketProvider, useSocket } from './contexts/SocketContext';
+import { SocketProvider } from './contexts/SocketContext';
 import io from 'socket.io-client';
 import Dashboard from './components/Dashboard_complete';
 import FlightData from './components/FlightData_complete';
 import Analysis from './components/Analysis';
 import TopBar from './components/TopBar';
-import ConnectionControl from './components/ConnectionControl';
 
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard');

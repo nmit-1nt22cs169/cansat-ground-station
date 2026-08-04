@@ -16,6 +16,9 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [useDefaultValues, setUseDefaultValues] = useState(true);
+  // When user clicks Connect button, show battery as 58V (set by ConnectionControl)
+  // Reset to false on disconnect
+  const [showBatteryOnConnect, setShowBatteryOnConnect] = useState(false);
   const [userLocation, setUserLocation] = useState(null);  // Keep for compatibility but don't use
   const [isReadingCSV, setIsReadingCSV] = useState(false);
 
@@ -157,6 +160,8 @@ export const SocketProvider = ({ children }) => {
     socket,
     isConnected,
     useDefaultValues,
+    showBatteryOnConnect,
+    setShowBatteryOnConnect,
     setUseDefaultValues,
     userLocation,
     isReadingCSV,

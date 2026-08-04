@@ -36,9 +36,9 @@ class TelemetryProcessor:
         # Parse CSV fields
         parts = [part.strip() for part in raw_data.split(',')]
         
-        # Minimum 18 fields required for CanSat format (with separate accel and gyro fields)
-        if len(parts) < 18:
-            return False, f"Insufficient fields - expected 18+, got {len(parts)}"
+        # Minimum 21 fields required for new CanSat format
+        if len(parts) < 21:
+            return False, f"Insufficient fields - expected 21+, got {len(parts)}"
         
         # Validate packet count sequence (lenient - just warn, don't reject)
         try:
@@ -142,17 +142,17 @@ class TelemetryProcessor:
     
     def _process_csv_data(self, data: str) -> Optional[Dict[str, Any]]:
         """Process CSV formatted data according to CanSat competition format"""
-        # Actual format from XBee:
-        # <TEAM ID>,<MISSION TIME>,<PACKET COUNT>,<ALTITUDE>,<PRESSURE>,<TEMPERATURE>,<VOLTAGE>,
-        # <GPS TIME>,<GPS ALTITUDE>,<GPS LATITUDE>,<GPS LONGITUDE>,<GPS SATELLITES>,
-        # <ACCEL X>,<ACCEL Y>,<ACCEL Z>,<GYRO X>,<GYRO Y>,<GYRO Z>,<FLIGHT STATE>,<PARACHUTE STATE>
+        # Updated format:
+        # TEAM_ID,TIME,PACKET_COUNT,ALTITUDE,PRESSURE,TEMP,VOLTAGE,
+        # GNSS_TIME,GNSS_LAT,GNSS_LON,GNSS_ALT,GNSS_SATS,
+        # AX,AY,AZ,GX,GY,GZ,ROLL,PITCH,YAW,FLIGHT_STATE
         
         parts = [part.strip() for part in data.split(',')]
         
         logger.info(f"📦 Processing CSV with {len(parts)} fields: {data[:200]}")
         
-        # We need at least 19 fields for the complete packet (with parachute state)
-        if len(parts) >= 18:
+        # We need at least 22 fields for the complete packet
+        if len(parts) >= 21:
             try:
                 # Parse required fields - use 0 for missing data
                 team_id = parts[0] if parts[0] else 'UNKNOWN'
@@ -174,35 +174,37 @@ class TelemetryProcessor:
                 temperature = float(parts[5]) if len(parts) > 5 and parts[5] else 0
                 voltage = float(parts[6]) if len(parts) > 6 and parts[6] else 0
                 
-                # Parse GPS fields (different order than expected)
-                gps_time = parts[7] if len(parts) > 7 and parts[7] else '00:00:00'
-                gps_alt = float(parts[8]) if len(parts) > 8 and parts[8] else 0
-                gps_lat = float(parts[9]) if len(parts) > 9 and parts[9] else 0
-                gps_lon = float(parts[10]) if len(parts) > 10 and parts[10] else 0
-                gps_sats = int(parts[11]) if len(parts) > 11 and parts[11] and parts[11].replace('-', '').isdigit() else 0
+                # Parse GNSS fields (new order: TIME,LAT,LON,ALT,SATS)
+                gnss_time = parts[7] if len(parts) > 7 and parts[7] else '00:00:00'
+                gnss_lat = float(parts[8]) if len(parts) > 8 and parts[8] else 0
+                gnss_lon = float(parts[9]) if len(parts) > 9 and parts[9] else 0
+                gnss_alt = float(parts[10]) if len(parts) > 10 and parts[10] else 0
+                gnss_sats = int(parts[11]) if len(parts) > 11 and parts[11] and parts[11].replace('-', '').isdigit() else 0
                 
-                # Parse accelerometer data (3 separate fields)
+                # Parse accelerometer data (AX, AY, AZ)
                 accel_x = float(parts[12]) if len(parts) > 12 and parts[12] else 0
                 accel_y = float(parts[13]) if len(parts) > 13 and parts[13] else 0
                 accel_z = float(parts[14]) if len(parts) > 14 and parts[14] else 0
                 
-                # Parse gyroscope data (3 separate fields)
+                # Parse gyroscope data (GX, GY, GZ)
                 gyro_x = float(parts[15]) if len(parts) > 15 and parts[15] else 0
                 gyro_y = float(parts[16]) if len(parts) > 16 and parts[16] else 0
                 gyro_z = float(parts[17]) if len(parts) > 17 and parts[17] else 0
+                
+                # Parse orientation data (ROLL, PITCH, YAW) - now from packet
+                roll = float(parts[18]) if len(parts) > 18 and parts[18] else 0
+                pitch = float(parts[19]) if len(parts) > 19 and parts[19] else 0
+                yaw = float(parts[20]) if len(parts) > 20 and parts[20] else 0
                 
                 # Calculate gyro spin rate from gyroscope data
                 import math
                 gyro_spin = math.sqrt(gyro_x**2 + gyro_y**2 + gyro_z**2)
                 
                 # Parse flight state
-                flight_state = parts[18] if len(parts) > 18 and parts[18] else 'UNKNOWN'
+                flight_state = parts[21] if len(parts) > 21 and parts[21] else 'UNKNOWN'
                 
-                # Parse parachute state (new field)
-                parachute_state = parts[19] if len(parts) > 19 and parts[19] else 'NOT_DEPLOYED'
-                
-                # Parse optional data
-                optional_data = parts[20] if len(parts) > 20 else ''
+                # Parse optional data (if any additional fields)
+                optional_data = parts[22] if len(parts) > 22 else ''
                 
                 # Build telemetry packet with all fields (0 for missing numeric data)
                 # Note: missionTime will be normalized to start from 0 by app.py
@@ -217,11 +219,18 @@ class TelemetryProcessor:
                     'temperature': temperature,
                     'voltage': voltage,
                     'gps': {
-                        'latitude': gps_lat,
-                        'longitude': gps_lon,
-                        'time': gps_time,
-                        'altitude': gps_alt,
-                        'satellites': gps_sats
+                        'latitude': gnss_lat,
+                        'longitude': gnss_lon,
+                        'time': gnss_time,
+                        'altitude': gnss_alt,
+                        'satellites': gnss_sats
+                    },
+                    'gnss': {  # Alias for compatibility
+                        'latitude': gnss_lat,
+                        'longitude': gnss_lon,
+                        'time': gnss_time,
+                        'altitude': gnss_alt,
+                        'satellites': gnss_sats
                     },
                     'accelerometer': {
                         'x': accel_x,
@@ -233,11 +242,16 @@ class TelemetryProcessor:
                         'y': gyro_y,
                         'z': gyro_z
                     },
+                    'orientation': {
+                        'roll': roll,
+                        'pitch': pitch,
+                        'yaw': yaw
+                    },
                     'gyroSpinRate': gyro_spin,
                     'flightState': flight_state,
                     'state': flight_state,
                     'missionState': flight_state,
-                    'parachuteState': parachute_state,
+                    'parachuteState': 'NOT_DEPLOYED',  # Not in new format, set default
                     'optionalData': optional_data,
                     'timestamp': now_ist.timestamp(),
                     'timestampISO': now_ist.isoformat(),
@@ -250,13 +264,10 @@ class TelemetryProcessor:
                 else:
                     telemetry['verticalSpeed'] = 0
                     
-                if accel_x is not None and accel_y is not None and accel_z is not None:
-                    telemetry['orientation'] = self._calculate_orientation(telemetry['accelerometer'])
-                else:
-                    telemetry['orientation'] = {'roll': 0, 'pitch': 0, 'yaw': 0}
+                # Orientation now comes from packet, no need to calculate
                     
-                if gps_sats is not None and gps_sats > 0:
-                    telemetry['signalStrength'] = min(100, max(0, 80 + (gps_sats - 4) * 5))
+                if gnss_sats is not None and gnss_sats > 0:
+                    telemetry['signalStrength'] = min(100, max(0, 80 + (gnss_sats - 4) * 5))
                 else:
                     telemetry['signalStrength'] = 0
                     
@@ -267,8 +278,8 @@ class TelemetryProcessor:
                 
                 # Also add coordinates field for compatibility (0 if missing)
                 telemetry['coordinates'] = {
-                    'lat': gps_lat,
-                    'lng': gps_lon
+                    'lat': gnss_lat,
+                    'lng': gnss_lon
                 }
                 
                 # Add gas resistance field for VOC chart (default 0)
@@ -281,7 +292,7 @@ class TelemetryProcessor:
                 logger.error(f"Raw data: {data}")
                 return None
         else:
-            logger.warning(f"Insufficient data fields in packet: {len(parts)} fields (expected 15+)")
+            logger.warning(f"Insufficient data fields in packet: {len(parts)} fields (expected 21+)")
             logger.warning(f"Raw data: {data}")
             return None
     

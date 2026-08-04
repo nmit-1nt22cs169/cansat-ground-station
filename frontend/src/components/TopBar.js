@@ -1,4 +1,5 @@
 import React from 'react';
+import ConnectionControl from './ConnectionControl';
 
 const TopBar = ({ 
   isConnected, 
@@ -100,7 +101,7 @@ const TopBar = ({
         <h1 className="mission-title">CanSat 2025 Ground Station</h1>
         <div className="mission-status">
           <div className="status-indicator"></div>
-          <span>NMIT SAT-M1</span>
+          <span>NMITSAT-MK II</span>
         </div>
         <div className="team-details">
           <span className="team-id">2024-ASI-CANSAT-067</span>
@@ -119,33 +120,9 @@ const TopBar = ({
         ))}
       </nav>
 
-      <div className="connection-panel">
-        <div className="connection-info">
-          <div className="info-item">
-            <span className="info-label">PORT</span>
-            <span className="info-value">{connectionStatus.port}</span>
-          </div>
-          <div className="info-item">
-            <span className="info-label">BAUD</span>
-            <span className="info-value">{connectionStatus.baud}</span>
-          </div>
-          <div className="info-item">
-            <span className="info-label">PACKETS</span>
-            <span className="info-value">{connectionStatus.packetCount}</span>
-          </div>
-          <div className="info-item">
-            <span className="info-label">MISSION TIME</span>
-            <span className="info-value">{connectionStatus.missionTime}</span>
-          </div>
-        </div>
-        
-        <button 
-          className={`connect-button ${isConnected ? 'connected' : ''}`}
-          onClick={handleConnect}
-        >
-          <div className={`led-indicator ${isConnected ? '' : 'disconnected'}`}></div>
-          {isConnected ? 'DISCONNECT' : 'CONNECT'}
-        </button>
+      {/* Connection Control Panel - Dropdowns for COM port and Baud rate */}
+      <div style={{ position: 'relative', zIndex: 1000 }}>
+        <ConnectionControl />
       </div>
     </header>
   );

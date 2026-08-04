@@ -33,6 +33,191 @@
   background: linear-gradient(135deg, #f39c12, #d35400);
 }
 
+/* Connection Control Styles - TopBar Integration - Two Row Layout */
+.connection-control {
+  position: relative;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(26, 26, 46, 0.5);
+  border-radius: 6px;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+}
+
+.connection-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.control-group {
+  position: relative;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.control-group label {
+  display: inline-block;
+  font-size: 9px;
+  color: #64ffda;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.control-group select {
+  position: relative;
+  z-index: 1000 !important;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: #ffffff;
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  cursor: pointer;
+  min-width: 70px;
+  max-width: 90px;
+  transition: all 0.3s ease;
+}
+
+.control-group select:hover {
+  border-color: rgba(0, 212, 255, 0.8);
+  box-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+}
+
+.control-group select:focus {
+  outline: none;
+  border-color: #00d4ff;
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.5);
+  z-index: 1500 !important;
+}
+
+.control-group select option {
+  background: #1a1a2e;
+  color: #ffffff;
+  padding: 6px;
+}
+
+.btn-refresh {
+  background: linear-gradient(135deg, #00d4ff, #0097b2);
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 12px;
+  color: white;
+  font-weight: bold;
+}
+
+.btn-refresh:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.5);
+}
+
+.btn-refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-refresh::before {
+  content: "🔄";
+}
+
+.btn-connect,
+.btn-disconnect {
+  background: linear-gradient(135deg, #4caf50, #2e7d32);
+  border: none;
+  border-radius: 4px;
+  padding: 5px 14px;
+  color: white;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+}
+
+.btn-disconnect {
+  background: linear-gradient(135deg, #f44336, #c62828);
+  box-shadow: 0 2px 10px rgba(244, 67, 54, 0.3);
+}
+
+.btn-connect:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.5);
+}
+
+.btn-disconnect:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(244, 67, 54, 0.5);
+}
+
+.btn-connect:disabled,
+.btn-disconnect:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mission-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(0, 212, 255, 0.1);
+  border-radius: 4px;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+}
+
+.mission-time label {
+  font-size: 9px;
+  color: #64ffda;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.time-display {
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #00d4ff;
+}
+
+.websocket-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  color: #b0bec5;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ws-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4caf50;
+  box-shadow: 0 0 8px rgba(76, 175, 80, 0.8);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.ws-indicator.ws-disconnected {
+  background: #f44336;
+  box-shadow: 0 0 8px rgba(244, 67, 54, 0.8);
+  animation: none;
+}
+
 @keyframes pulse {
   0% { opacity: 0.6; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.2); }

@@ -165,6 +165,9 @@ def connect_serial():
     port = data.get('port')
     baudrate = data.get('baudrate', 115200)
     
+    if not port:
+        return jsonify({'success': False, 'error': 'No port specified'}), 400
+    
     try:
         # Reset mission start time on new connection
         mission_start_time = None
@@ -175,12 +178,13 @@ def connect_serial():
         if success:
             # Start data collection thread
             start_data_collection()
-            return jsonify({'success': True, 'message': f'Connected to {port}'})
+            return jsonify({'success': True, 'message': f'Connected to {port} at {baudrate} baud'})
         else:
-            return jsonify({'success': False, 'message': 'Failed to connect'}), 400
+            return jsonify({'success': False, 'error': 'Failed to connect to port'}), 400
     except Exception as e:
-        logger.error(f"Connection error: {e}")
-        return jsonify({'success': False, 'message': str(e)}), 500
+        error_message = str(e)
+        logger.error(f"❌ Connection error: {error_message}")
+        return jsonify({'success': False, 'error': error_message}), 400
 
 @app.route('/api/disconnect', methods=['POST'])
 def disconnect_serial():

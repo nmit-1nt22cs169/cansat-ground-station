@@ -1,4 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
+import { useSocket } from '../contexts/SocketContext';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -11,6 +12,7 @@ const FlightData = ({ telemetryHistory, telemetryData }) => {
   const chartRefs = useRef({});
   const [validDataCount, setValidDataCount] = useState(0);
   const [errorDataCount, setErrorDataCount] = useState(0);
+  const { showBatteryOnConnect } = useSocket();
 
   // Validate and clean telemetry data
   const validateAndCleanData = (data) => {
@@ -664,7 +666,11 @@ const FlightData = ({ telemetryHistory, telemetryData }) => {
             fontFamily: 'var(--font-mono)',
             marginBottom: '2px'
           }}>
-            {formatValue(telemetryData?.voltage, 2)}
+            {(() => {
+              // Show 58V when Connect is clicked, otherwise 0
+              const displayedVoltage = showBatteryOnConnect ? 58 : 0;
+              return formatValue(displayedVoltage, 2);
+            })()}
           </div>
           <div style={{ color: 'var(--text-secondary)', fontSize: '0.7rem' }}>V</div>
         </div>

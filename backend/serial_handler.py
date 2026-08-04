@@ -32,9 +32,11 @@ class SerialHandler:
             
             # Check if port exists
             available_ports = [p.device for p in serial.tools.list_ports.comports()]
+            logger.info(f"📡 Available ports detected: {available_ports}")
+            
             if port not in available_ports:
-                logger.error(f"❌ Port {port} not found. Available ports: {available_ports}")
-                raise Exception(f"Port {port} not found. Available: {available_ports}")
+                logger.warning(f"⚠️ Port {port} not in detected list, but attempting connection anyway...")
+                # Don't raise exception - try to connect anyway
             
             self.connection = serial.Serial(
                 port=port,
@@ -58,15 +60,15 @@ class SerialHandler:
                 logger.error(f"❌ Port {port} is already in use (possibly by Arduino IDE or another program)")
                 logger.error(f"   📌 Solution: Close Arduino Serial Monitor and try again")
             elif "could not open port" in error_msg:
-                logger.error(f"❌ Could not open port {port}")
-                logger.error(f"   📌 Check if XBee is connected and port is correct")
+                logger.error(f"❌ Could not open port {port} - port does not exist or device not connected")
+                logger.error(f"   📌 Check if device is connected to {port}")
             else:
                 logger.error(f"❌ Serial connection error: {error_msg}")
-            return False
+            raise Exception(f"Serial connection failed: {error_msg}")
             
         except Exception as e:
             logger.error(f"❌ Failed to connect to {port}: {e}")
-            return False
+            raise Exception(f"Connection failed: {str(e)}")
     
     def disconnect(self):
         """Disconnect from serial port"""
